@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TruthNOW — แค่ปุ๊บ รู้จริงปั๊บ</title>
+  <meta name="description" content="TruthNOW คือเครื่องมือตรวจสอบข่าวลวงด้วย SIFT Model, Explainable AI และ Fake News Heatmap — ต้นแบบเฟส 1 ทำงานบนเบราว์เซอร์">
+  <meta name="theme-color" content="#060b16">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath d='M20 2l16 6v12c0 11-7 19-16 22C11 39 4 31 4 20V8z' fill='%230b1424' stroke='%2341d7ff' stroke-width='2'/%3E%3Cpath d='M12 22l5 5 11-11' stroke='%2341d7ff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H4M10 18l-6-6 6-6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L7 20"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 8h8M8 12h5"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 6.5"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 4A3.5 3.5 0 0 0 6 7.5c-1.7.5-3 2-3 3.9 0 1.4.7 2.6 1.8 3.3A3.5 3.5 0 0 0 9 21h1.5V4Z"/><path d="M14.5 4A3.5 3.5 0 0 1 18 7.5c1.7.5 3 2 3 3.9 0 1.4-.7 2.6-1.8 3.3A3.5 3.5 0 0 1 15 21h-1.5V4Z"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v15l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v15M15 6v15"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v7c0 6 5 9.5 8 10.5C15 21.5 20 18 20 12V5l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.5a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 15.5a6 6 0 0 1 7 0M12 19h.01"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+
+  <div class="bg-fx" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#analyze" aria-label="TruthNOW — กลับหน้าตรวจสอบ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 48">
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#4c8dff"/>
+                <stop offset="1" stop-color="#41d7ff"/>
+              </linearGradient>
+            </defs>
+            <path d="M22 2.5 40 9v13.2C40 33.7 32.4 42.3 22 45.5 11.6 42.3 4 33.7 4 22.2V9L22 2.5Z" fill="rgba(59,130,246,.12)" stroke="url(#brandGrad)" stroke-width="2"/>
+            <path d="M22 8.5 34 13v9.2c0 7.7-5.2 13.7-12 16.3-6.8-2.6-12-8.6-12-16.3V13l12-4.5Z" stroke="rgba(65,215,255,.28)" stroke-width="1.2" fill="none"/>
+            <path d="m14.5 22.5 5 5 10-10.5" fill="none" stroke="#41d7ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="35" cy="8" r="2.4" fill="#ff5566"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-word">Truth<span>NOW</span></span>
+          <span class="brand-sub">SIFT · XAI · HEATMAP</span>
+        </span>
+      </a>
+
+      <nav class="mainnav" aria-label="เมนูหลัก">
+        <button class="nav-btn is-active" type="button" data-view="analyze" aria-current="page">
+          <svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg><span>ตรวจสอบ</span>
+        </button>
+        <button class="nav-btn" type="button" data-view="heatmap">
+          <svg class="ico" aria-hidden="true"><use href="#i-map-pin"/></svg><span>แผนที่ข่าวลวง</span>
+        </button>
+        <button class="nav-btn" type="button" data-view="history">
+          <svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>ประวัติ</span>
+        </button>
+        <button class="nav-btn" type="button" data-view="how">
+          <svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg><span>วิธีการทำงาน</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="status-pill"><span class="status-dot"></span>ระบบพร้อม</span>
+        <span class="phase-pill">PHASE 1 · DEMO</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+
+    <!-- ==================== ANALYZE ==================== -->
+    <section class="view" id="view-analyze" data-view="analyze">
+      <div class="view-head">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Smart Capture · Explainable AI · Fake News Heatmap</p>
+        <h1>แค่ปุ๊บ <span class="grad-text">รู้จริงปั๊บ</span></h1>
+        <p class="lede">วางข้อความ ลิงก์ หรืออัปโหลดภาพ ให้ TruthNOW ตรวจสอบด้วย SIFT Model พร้อมอธิบายหลักฐานทุกขั้นตอน — ไม่ใช่แค่บอกว่า “จริง” หรือ “เท็จ”</p>
+        <div class="head-meta">
+          <span><svg class="ico" aria-hidden="true"><use href="#i-check-circle"/></svg>ตรวจภาพย้อนกลับ</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#i-check-circle"/></svg>เทียบฐานข้อมูลราชการ</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#i-check-circle"/></svg>อธิบายเหตุผลแบบ XAI</span>
+        </div>
+      </div>
+
+      <!-- IDLE -->
+      <div id="analyze-idle">
+        <div class="analyze-grid">
+          <form class="capture-card panel" id="capture-form" novalidate>
+            <div class="capture-tabs" role="tablist" aria-label="ประเภทข้อมูลที่ต้องการตรวจ">
+              <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="text">
+                <svg class="ico" aria-hidden="true"><use href="#i-text"/></svg>ข้อความ / ลิงก์
+              </button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="image">
+                <svg class="ico" aria-hidden="true"><use href="#i-image"/></svg>ภาพ / สกรีนช็อต
+              </button>
+              <span class="tab-spacer" aria-hidden="true"></span>
+              <span class="capture-mode mono">MODE · <span id="mode-label">TEXT</span></span>
+            </div>
+
+            <div class="tab-panel" id="panel-text" role="tabpanel">
+              <label class="field-label" for="claim-input">ข้อความหรือลิงก์ที่สงสัย</label>
+              <div class="textarea-wrap">
+                <textarea id="claim-input" maxlength="600" rows="6" placeholder="วางข้อความ ลิงก์ หรือแคปชันที่ต้องการตรวจสอบ…&#10;เช่น “น้ำท่วมหาดใหญ่หนักสุดในรอบ 50 ปี ชาวบ้านติดอยู่บนหลังคา”"></textarea>
+                <span class="char-count mono" id="char-count">0 / 600</span>
+              </div>
+              <p class="field-hint"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>ข้อความจะถูกประมวลผลในเบราว์เซอร์ของคุณเท่านั้น</p>
+            </div>
+
+            <div class="tab-panel" id="panel-image" role="tabpanel" hidden>
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="อัปโหลดภาพเพื่อตรวจสอบ">
+                <input type="file" id="file-input" accept="image/*" hidden>
+                <div class="dropzone-inner" id="dropzone-empty">
+                  <span class="drop-icon"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg></span>
+                  <strong>ลากภาพมาวาง หรือคลิกเพื่อเลือกไฟล์</strong>
+                  <span>PNG, JPG หรือ WEBP · ไม่เกิน 8 MB</span>
+                </div>
+                <div class="preview" id="image-preview" hidden>
+                  <img id="preview-img" alt="ภาพที่เลือกสำหรับตรวจสอบ">
+                  <div class="preview-bar">
+                    <span id="preview-meta" class="mono">image.png</span>
+                    <button class="icon-btn" id="btn-remove-image" type="button" aria-label="ลบภาพที่เลือก">
+                      <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="image-tools">
+                <button class="link-btn" type="button" id="btn-sample-image">
+                  <svg class="ico" aria-hidden="true"><use href="#i-image"/></svg>ลองใช้ภาพตัวอย่างน้ำท่วม
+                </button>
+                <span class="field-hint inline">ภาพจะไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์ในเฟสนี้</span>
+              </div>
+            </div>
+
+            <p class="form-error" id="input-error" role="alert" hidden></p>
+
+            <div class="capture-actions">
+              <button class="btn btn-primary btn-scan" type="submit" id="btn-analyze">
+                <svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg>
+                <span>ตรวจสอบด้วย AI</span>
+                <span class="btn-eta mono">≈ 4 วิ</span>
+              </button>
+            </div>
+            <p class="capture-note">TruthNOW ใช้ SIFT Model 5 ขั้นตอน · ผลลัพธ์ในเฟสนี้เป็น<b>ข้อมูลจำลองเพื่อสาธิต</b></p>
+          </form>
+
+          <aside class="analyze-side">
+            <section class="panel side-panel">
+              <header class="panel-head">
+                <div>
+                  <h2><span class="live-dot"></span>สัญญาณล่าสุด</h2>
+                  <p>รายการที่ถูกตรวจสอบใน 24 ชม.</p>
+                </div>
+                <button class="text-link" type="button" data-open-view="heatmap">ดูแผนที่<svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+              </header>
+              <ul class="side-alerts" id="side-alerts"></ul>
+            </section>
+
+            <section class="panel side-panel">
+              <header class="panel-head">
+                <div>
+                  <h2>เครื่องมือที่ AI เรียกใช้</h2>
+                  <p>Tool calling · สถานะพร้อมใช้งาน</p>
+                </div>
+                <span class="chip chip--ok"><span class="status-dot"></span>4/4</span>
+              </header>
+              <ul class="tool-status" id="tool-status"></ul>
+            </section>
+
+            <section class="panel side-panel sift-mini">
+              <p class="eyebrow">SIFT MODEL</p>
+              <div class="sift-mini-row"><span>S</span><div><strong>Stop</strong><small>หยุดก่อนแชร์</small></div></div>
+              <div class="sift-mini-row"><span>I</span><div><strong>Investigate</strong><small>ตรวจภาพและพิกัด</small></div></div>
+              <div class="sift-mini-row"><span>F</span><div><strong>Find better coverage</strong><small>หาแหล่งที่ดีกว่า</small></div></div>
+              <div class="sift-mini-row"><span>T</span><div><strong>Trace claims</strong><small>ตามรอยข้อกล่าวอ้าง</small></div></div>
+            </section>
+          </aside>
+        </div>
+
+        <section class="samples">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">TRY A CASE</p>
+              <h2>ลองเคสตัวอย่าง</h2>
+            </div>
+            <p class="section-sub">เลือกสถานการณ์ที่สนใจ ระบบจะเติมข้อความให้ทันที</p>
+          </div>
+          <div class="sample-grid" id="sample-grid"></div>
+        </section>
+      </div>
+
+      <!-- RUNNING -->
+      <section id="analyze-run" class="run-shell" hidden aria-live="polite">
+        <div class="run-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>Analysis in progress</p>
+            <h2>กำลังตรวจสอบข้อกล่าวอ้าง…</h2>
+            <p class="run-sub">AI Agent กำลังเรียกเครื่องมือและรวบรวมหลักฐานให้คุณ</p>
+          </div>
+          <button class="btn btn-ghost" type="button" id="run-cancel">
+            <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>ยกเลิก
+          </button>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="ความคืบหน้าการตรวจสอบ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="run-progress">
+          <span id="run-progressbar"></span>
+        </div>
+        <div class="run-meta">
+          <span id="run-status-text">กำลังเริ่มต้น…</span>
+          <span class="mono" id="run-percent">0%</span>
+        </div>
+        <div class="run-grid">
+          <ol class="step-list" id="step-list"></ol>
+          <div class="console" aria-label="บันทึกการเรียกเครื่องมือ">
+            <div class="console-head">
+              <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="mono">truthnow / tool-calls.log</span>
+              <span class="console-live mono"><i></i>live</span>
+            </div>
+            <div class="console-body mono" id="run-log" role="log" aria-live="polite"></div>
+          </div>
+        </div>
+        <p class="run-hint"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>เฟส 1 ทำงานในเบราว์เซอร์ด้วยข้อมูลจำลอง — ไม่มีการส่งข้อมูลออกไปภายนอก</p>
+      </section>
+
+      <!-- RESULT -->
+      <section id="analyze-result" class="result-shell" hidden></section>
+    </section>
+
+    <!-- ==================== HEATMAP ==================== -->
+    <section class="view" id="view-heatmap" data-view="heatmap" hidden>
+      <div class="view-head view-head--row">
+        <div>
+          <p class="eyebrow">Fake News Heatmap · 30 วันล่าสุด</p>
+          <h1>แผนที่<span class="grad-text">ข่าวลวง</span></h1>
+          <p class="lede">มองเห็นพื้นที่ที่ถูกแชร์ข้อมูลบิดเบือนมากที่สุด พร้อมกลุ่มประเด็นที่กำลังมาแรง — เพื่อให้ทุกคนเตรียมรับมือได้ก่อน</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" type="button" id="btn-map-guide" aria-expanded="false" aria-controls="map-guide">
+            <svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg>วิธีอ่านแผนที่
+          </button>
+        </div>
+      </div>
+
+      <div class="map-guide panel" id="map-guide" hidden>
+        <div class="guide-item">
+          <span class="guide-swatch guide-swatch--heat" aria-hidden="true"></span>
+          <div><strong>สีความร้อน</strong><p>ยิ่งแดงเข้ม = พื้นที่นั้นถูกแชร์ข้อมูลบิดเบือนหนาแน่นกว่า ใช้เทียบระดับความรุนแรงระหว่างจังหวัด</p></div>
+        </div>
+        <div class="guide-item">
+          <span class="guide-swatch guide-swatch--pulse" aria-hidden="true"></span>
+          <div><strong>วงแหวนเต้น</strong><p>สัญญาณที่ถูกแชร์มากกว่า 70 ครั้งใน 24 ชม. — แตะเพื่อดูข้อกล่าวอ้างและความมั่นใจของ AI</p></div>
+        </div>
+        <div class="guide-item">
+          <span class="guide-swatch guide-swatch--chip" aria-hidden="true"></span>
+          <div><strong>ตัวกรองหมวด</strong><p>เลือกภัยพิบัติ สุขภาพ เศรษฐกิจ หรือนโยบาย เพื่อดูเฉพาะประเด็นที่สนใจบนแผนที่และรายการด้านข้าง</p></div>
+        </div>
+        <div class="guide-item">
+          <span class="guide-swatch guide-swatch--pin" aria-hidden="true"></span>
+          <div><strong>หมุดและรายการ</strong><p>แตะหมุดหรือรายการ “สัญญาณล่าสุด” เพื่อซูมไปยังพื้นที่และเปิดหลักฐานโดยตรง</p></div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <article class="stat panel">
+          <span class="stat-icon"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg></span>
+          <div><span class="stat-value">1,284</span><span class="stat-label">รายการที่ตรวจสอบ</span></div>
+          <span class="stat-delta up">+18%</span>
+        </article>
+        <article class="stat panel">
+          <span class="stat-icon is-danger"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg></span>
+          <div><span class="stat-value">342</span><span class="stat-label">ข่าวลวง / บิดเบือน</span></div>
+          <span class="stat-delta down">27% ของทั้งหมด</span>
+        </article>
+        <article class="stat panel">
+          <span class="stat-icon is-cyan"><svg class="ico" aria-hidden="true"><use href="#i-map-pin"/></svg></span>
+          <div><span class="stat-value">12</span><span class="stat-label">จังหวัดเฝ้าระวัง</span></div>
+          <span class="stat-delta">3 ระดับความรุนแรง</span>
+        </article>
+        <article class="stat panel">
+          <span class="stat-icon is-ok"><svg class="ico" aria-hidden="true"><use href="#i-zap"/></svg></span>
+          <div><span class="stat-value">3.2<span class="unit">วิ</span></span><span class="stat-label">เวลาตอบเฉลี่ย</span></div>
+          <span class="stat-delta up">เร็วขึ้น 0.8 วิ</span>
+        </article>
+      </div>
+
+      <div class="heat-layout">
+        <section class="panel map-panel">
+          <header class="panel-head map-head">
+            <div>
+              <h2>Geographic Heatmap</h2>
+              <p>ความหนาแน่นของการรายงานข่าวลวงตามพื้นที่</p>
+            </div>
+            <div class="filter-chips" id="map-filters" role="group" aria-label="กรองหมวดหมู่ข่าว">
+              <button class="chip is-active" type="button" data-filter="all">ทั้งหมด</button>
+              <button class="chip" type="button" data-filter="disaster">ภัยพิบัติ</button>
+              <button class="chip" type="button" data-filter="health">สุขภาพ</button>
+              <button class="chip" type="button" data-filter="economy">เศรษฐกิจ</button>
+              <button class="chip" type="button" data-filter="policy">นโยบาย</button>
+            </div>
+          </header>
+          <div class="map-shell">
+            <div id="heat-map"></div>
+            <div class="map-legend" aria-hidden="true">
+              <span class="mono">ความหนาแน่น</span>
+              <span class="legend-bar"></span>
+              <span class="legend-scale mono"><i>ต่ำ</i><i>สูง</i></span>
+            </div>
+            <div class="map-hint">
+              <svg class="ico" aria-hidden="true"><use href="#i-map-pin"/></svg>
+              คลิกหมุดเพื่อดูรายละเอียด · ลาก/ซูมได้
+            </div>
+          </div>
+        </section>
+
+        <aside class="heat-side">
+          <section class="panel">
+            <header class="panel-head">
+              <div><h2>กลุ่มประเด็นที่ถูกตรวจ</h2><p>สัดส่วนหัวข้อใน 30 วัน</p></div>
+              <span class="chip chip--ghost">TOP 3</span>
+            </header>
+            <ul class="topic-bars" id="topic-bars"></ul>
+          </section>
+
+          <section class="panel">
+            <header class="panel-head">
+              <div><h2>แนวโน้มการตรวจสอบ</h2><p>7 วันล่าสุด</p></div>
+              <span class="stat-delta up">+18%</span>
+            </header>
+            <div class="trend-chart" id="trend-chart"></div>
+          </section>
+
+          <section class="panel feed-panel">
+            <header class="panel-head">
+              <div><h2>สัญญาณล่าสุด</h2><p>เรียงตามเวลาที่ตรวจพบ</p></div>
+              <span class="chip chip--ghost" id="feed-count">0</span>
+            </header>
+            <div class="alert-feed" id="alert-feed"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== HISTORY ==================== -->
+    <section class="view" id="view-history" data-view="history" hidden>
+      <div class="view-head view-head--row">
+        <div>
+          <p class="eyebrow">Your checks · เก็บในเครื่องนี้</p>
+          <h1>ประวัติ<span class="grad-text">การตรวจสอบ</span></h1>
+          <p class="lede">ผลการตรวจทั้งหมดถูกเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น — กลับมาดูหลักฐานหรือตรวจซ้ำได้ทุกเมื่อ</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-danger-ghost" type="button" id="clear-history">
+            <svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>ล้างประวัติ
+          </button>
+        </div>
+      </div>
+      <div class="history-toolbar">
+        <span class="chip chip--ghost" id="history-count">0 รายการ</span>
+        <span class="history-note"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>ผลลัพธ์เป็นข้อมูลจำลองเพื่อสาธิต ไม่ใช่การยืนยันข้อเท็จจริง</span>
+      </div>
+      <div id="history-root"></div>
+    </section>
+
+    <!-- ==================== HOW ==================== -->
+    <section class="view" id="view-how" data-view="how" hidden>
+      <div class="view-head">
+        <p class="eyebrow">How TruthNOW works · Architecture</p>
+        <h1>ตรวจได้ <span class="grad-text">โปร่งใส</span></h1>
+        <p class="lede">ทุกคำตอบมาพร้อมเส้นทางการวิเคราะห์ที่ตรวจสอบซ้ำได้ ตั้งแต่การรับข้อมูล การเรียกเครื่องมือ ไปจนถึงการสังเคราะห์เหตุผลแบบ XAI</p>
+      </div>
+
+      <section class="how-section">
+        <div class="section-head">
+          <div><p class="eyebrow">PIPELINE</p><h2>สถาปัตยกรรมระบบ</h2></div>
+          <p class="section-sub">จากผู้ใช้ → AI Agent → เครื่องมือ → Truth Card</p>
+        </div>
+        <div class="pipeline">
+          <article class="pipe-card">
+            <span class="pipe-num mono">01</span>
+            <span class="pipe-icon"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg></span>
+            <h3>User App / Extension</h3>
+            <p>รับข้อความ ลิงก์ หรือภาพ พร้อมบริบทจากผู้ใช้</p>
+          </article>
+          <span class="pipe-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          <article class="pipe-card">
+            <span class="pipe-num mono">02</span>
+            <span class="pipe-icon"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg></span>
+            <h3>API Backend</h3>
+            <p>ส่ง prompt และ context อย่างปลอดภัยไปยัง AI Agent</p>
+          </article>
+          <span class="pipe-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          <article class="pipe-card">
+            <span class="pipe-num mono">03</span>
+            <span class="pipe-icon"><svg class="ico" aria-hidden="true"><use href="#i-brain"/></svg></span>
+            <h3>AI Agent · LLM</h3>
+            <p>ตัดสินใจเลือกเครื่องมือและเรียกใช้ตามหลักฐาน</p>
+          </article>
+          <span class="pipe-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          <article class="pipe-card">
+            <span class="pipe-num mono">04</span>
+            <span class="pipe-icon"><svg class="ico" aria-hidden="true"><use href="#i-database"/></svg></span>
+            <h3>Tool Calls</h3>
+            <p>Lens, Maps, Fact-check DB และ AI Detector</p>
+          </article>
+          <span class="pipe-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          <article class="pipe-card">
+            <span class="pipe-num mono">05</span>
+            <span class="pipe-icon"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <h3>XAI Synthesis</h3>
+            <p>ชั่งน้ำหนักหลักฐานและสร้างคำอธิบายที่ตรวจสอบได้</p>
+          </article>
+          <span class="pipe-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          <article class="pipe-card">
+            <span class="pipe-num mono">06</span>
+            <span class="pipe-icon"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg></span>
+            <h3>Truth Card</h3>
+            <p>แสดงผลพร้อมหลักฐานและอัปเดต Heatmap</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="how-section">
+        <div class="section-head">
+          <div><p class="eyebrow">TOOL LAYER</p><h2>เครื่องมือที่ AI เรียกใช้</h2></div>
+          <p class="section-sub">ทุกเครื่องมือมีที่มาและเวลาตอบกลับให้ตรวจสอบ</p>
+        </div>
+        <div class="tool-grid" id="how-tools"></div>
+      </section>
+
+      <section class="how-section">
+        <div class="section-head">
+          <div><p class="eyebrow">SIFT MODEL</p><h2>5 ขั้นตอนที่อยู่เบื้องหลัง</h2></div>
+          <p class="section-sub">วิธีคิดแบบนักตรวจสอบข้อเท็จจริง ตั้งแต่ต้นจนจบ</p>
+        </div>
+        <div class="sift-flow" id="sift-flow"></div>
+      </section>
+
+      <section class="how-section">
+        <div class="limits-panel panel">
+          <div class="limits-copy">
+            <p class="eyebrow">PHASE 1 · LIMITATIONS</p>
+            <h2>ต้นแบบที่ซื่อสัตย์กับข้อจำกัด</h2>
+            <p>เวอร์ชันนี้ทำงานทั้งหมดในเบราว์เซอร์ ข้อมูลหลักฐานเป็นชุดตัวอย่างเพื่อสาธิตการทำงานของระบบ ไม่ใช่ผลตรวจสอบข้อเท็จจริงจริง และไม่แทนที่หน่วยงานตรวจสอบที่มีอำนาจ</p>
+            <ul class="limit-list">
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>ไม่ส่งข้อมูลส่วนตัวออกจากเครื่อง</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>ผลลัพธ์ระบุชัดว่าเป็นข้อมูลจำลอง</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>พร้อมต่อ API จริงในเฟสถัดไป</li>
+            </ul>
+          </div>
+          <div class="limits-cta">
+            <span class="limits-orb" aria-hidden="true"><svg class="ico"><use href="#i-scan"/></svg></span>
+            <h3>ลองตรวจสอบเคสแรกของคุณ</h3>
+            <p>ใช้เวลาไม่ถึง 5 วินาที และได้ Truth Card พร้อมหลักฐานครบ</p>
+            <button class="btn btn-primary" type="button" data-open-view="analyze">
+              <svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg>เริ่มตรวจสอบ
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-word small">Truth<span>NOW</span></span>
+        <p>เพราะข่าวจริง…สำคัญกว่าเสมอ</p>
+        <span class="footer-note">โครงการต้นแบบเพื่อการเรียนรู้ · ไม่ใช่หน่วยงานตรวจสอบข้อเท็จจริง</span>
+      </div>
+      <nav class="footer-nav" aria-label="เมนูส่วนท้าย">
+        <button type="button" data-open-view="analyze">ตรวจสอบ</button>
+        <button type="button" data-open-view="heatmap">แผนที่ข่าวลวง</button>
+        <button type="button" data-open-view="history">ประวัติ</button>
+        <button type="button" data-open-view="how">วิธีการทำงาน</button>
+      </nav>
+      <div class="footer-meta">
+        <span class="mono">PHASE 1 · 2026</span>
+        <span class="footer-badge"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Local-first demo</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon"><svg class="ico" aria-hidden="true"><use href="#i-check-circle"/></svg></span>
+    <span id="toast-msg">บันทึกแล้ว</span>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+﻿# Dependencies, generated output, and local caches
+**/node_modules/
+**/.next/
+**/out/
+**/dist/
+**/build/
+**/coverage/
+**/.turbo/
+**/.vercel/
+**/*.log
+**/.DS_Store
+**/Thumbs.db
+
+# Git internals from the nested source repository
+**/.git/
+
+# Local secrets and environment overrides
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.sample

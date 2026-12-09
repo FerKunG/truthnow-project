@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# build info
+*.tsbuildinfo
+
+# environment — keep the example, ignore real secrets
+.env
+.env*.local
+.env.local
+
+# logs / os files
+*.log
+.DS_Store
+Thumbs.db

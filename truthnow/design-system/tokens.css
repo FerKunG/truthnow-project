@@ -1,0 +1,91 @@
+/* TruthNOW design tokens — referenced by src/app/globals.css */
+:root {
+  /* Brand / structure */
+  --tn-navy-950: #07152b;
+  --tn-navy-900: #0b1f3a;
+  --tn-navy-800: #102b4e;
+  --tn-navy-700: #173a66;
+  --tn-navy-600: #234d80;
+
+  /* Primary */
+  --tn-blue-50: #eaf2ff;
+  --tn-blue-100: #d7e7ff;
+  --tn-blue-200: #a9cbff;
+  --tn-blue-300: #74adff;
+  --tn-blue-400: #3d8eff;
+  --tn-blue-500: #1677ff;
+  --tn-blue-600: #0b63e5;
+  --tn-blue-700: #0a4fb8;
+
+  /* Neutrals */
+  --tn-canvas: #f4f7fc;
+  --tn-surface: #ffffff;
+  --tn-surface-subtle: #f8fafd;
+  --tn-surface-muted: #eef3fa;
+  --tn-border: #e1e8f2;
+  --tn-border-strong: #cbd7e6;
+  --tn-ink: #0b1f3a;
+  --tn-ink-soft: #34455d;
+  --tn-muted: #52637a;
+  --tn-muted-light: #5d6f87;
+
+  /* Semantic status */
+  --tn-verified: #0e9f6e;
+  --tn-verified-strong: #087a53;
+  --tn-verified-bg: #e8f8f2;
+  --tn-verified-border: #b9ead9;
+
+  --tn-misleading: #d92d3a;
+  --tn-misleading-strong: #b01e2a;
+  --tn-misleading-bg: #fdecee;
+  --tn-misleading-border: #f6c7cc;
+
+  --tn-unverified: #b45309;
+  --tn-unverified-strong: #92400e;
+  --tn-unverified-bg: #fff6e5;
+  --tn-unverified-border: #f7dfb3;
+
+  --tn-insufficient: #5b6b82;
+  --tn-insufficient-strong: #435167;
+  --tn-insufficient-bg: #eef2f7;
+  --tn-insufficient-border: #d8e0ea;
+
+  /* Data visualisation */
+  --tn-chart-1: #1677ff;
+  --tn-chart-2: #0e9f6e;
+  --tn-chart-3: #7c5cfc;
+  --tn-chart-4: #f59e0b;
+  --tn-chart-5: #0e7490;
+  --tn-chart-6: #e5484d;
+  --tn-heat-0: #eaf2ff;
+  --tn-heat-1: #a9cbff;
+  --tn-heat-2: #5ea0ff;
+  --tn-heat-3: #1677ff;
+  --tn-heat-4: #b45309;
+  --tn-heat-5: #d92d3a;
+
+  /* Shape */
+  --tn-radius-xs: 6px;
+  --tn-radius-sm: 8px;
+  --tn-radius-md: 10px;
+  --tn-radius-lg: 14px;
+  --tn-radius-xl: 18px;
+  --tn-radius-2xl: 24px;
+  --tn-radius-full: 999px;
+
+  /* Elevation */
+  --tn-shadow-xs: 0 1px 2px rgba(11, 31, 58, 0.05);
+  --tn-shadow-card: 0 1px 2px rgba(11, 31, 58, 0.04), 0 16px 40px -28px rgba(11, 31, 58, 0.22);
+  --tn-shadow-lift: 0 2px 4px rgba(11, 31, 58, 0.05), 0 22px 48px -24px rgba(11, 31, 58, 0.26);
+  --tn-shadow-dialog: 0 24px 80px -20px rgba(7, 21, 43, 0.38);
+
+  /* Motion */
+  --tn-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --tn-duration-fast: 120ms;
+  --tn-duration-base: 220ms;
+  --tn-duration-slow: 420ms;
+
+  /* Typography (next/font supplies --font-thai / --font-space-grotesk) */
+  --tn-font-thai: var(--font-thai), "IBM Plex Sans Thai", "Noto Sans Thai", Tahoma, system-ui, sans-serif;
+  --tn-font-display: var(--font-space-grotesk), "Space Grotesk", "IBM Plex Sans Thai", system-ui, sans-serif;
+}
