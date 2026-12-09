@@ -367,7 +367,7 @@ export function DashboardView() {
               {recent.map((scan) => (
                 <li key={scan.id}>
                   <Link
-                    href={`/truth-card/${scan.id}`}
+                    href={`/truth-card?id=${encodeURIComponent(String(scan.id ?? ""))}`}
                     className="group flex items-start gap-3 rounded-md px-1 py-3 transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="mt-0.5">

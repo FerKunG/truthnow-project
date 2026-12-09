@@ -29,14 +29,8 @@ export const metadata: Metadata = {
     "วิเคราะห์ข้อกล่าวอ้างด้วยกติกาที่อธิบายได้ในเบราว์เซอร์ พร้อมค้นบทความ Fact Check ที่เกี่ยวข้องเมื่อเชื่อมต่อฐานข้อมูล",
 };
 
-export default async function ScannerPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ sample?: string | string[] }>;
-}) {
-  const params = await searchParams;
-  const sampleId = Array.isArray(params.sample) ? params.sample[0] : params.sample;
-  const sample = SAMPLE_CLAIMS.find((item) => item.id === sampleId);
+export default function ScannerPage() {
+  const sample = undefined as (typeof SAMPLE_CLAIMS)[number] | undefined;
 
   return (
     <PageContainer>

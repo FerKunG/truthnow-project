@@ -234,7 +234,7 @@ export function HistoryView() {
             </div>
             <div className="flex shrink-0 flex-wrap gap-2">
               <Button variant="outline" size="xs" asChild>
-                <Link href={`/truth-card/${pending?.id}`}>
+                <Link href={`/truth-card?id=${encodeURIComponent(String(pending?.id ?? ""))}`}>
                   เปิด Truth Card <ArrowUpRight aria-hidden="true" />
                 </Link>
               </Button>
@@ -485,7 +485,7 @@ export function HistoryView() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <Link
-                      href={`/truth-card/${scan.id}`}
+                      href={`/truth-card?id=${encodeURIComponent(String(scan.id ?? ""))}`}
                       className="group/link block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <p className="line-clamp-2 text-[12px] font-medium leading-snug text-ink transition-colors group-hover/link:text-primary">
@@ -521,7 +521,7 @@ export function HistoryView() {
                       {meta.short}
                     </span>
                     <Button variant="ghost" size="icon-sm" asChild>
-                      <Link href={`/truth-card/${scan.id}`} aria-label={`เปิด Truth Card: ${scan.claim.slice(0, 60)}`}>
+                      <Link href={`/truth-card?id=${encodeURIComponent(String(scan.id ?? ""))}`} aria-label={`เปิด Truth Card: ${scan.claim.slice(0, 60)}`}>
                         <ArrowUpRight />
                       </Link>
                     </Button>

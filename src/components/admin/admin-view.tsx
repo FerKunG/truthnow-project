@@ -90,6 +90,13 @@ export function AdminView() {
   >(null);
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
+      setEvidenceStatus({
+        configured: false,
+        providerLabel: "Google Fact Check Tools API (ใช้ได้บนเซิร์ฟเวอร์เท่านั้น)",
+      });
+      return;
+    }
     let active = true;
     fetch("/api/evidence", { cache: "no-store" })
       .then((response) => response.json())

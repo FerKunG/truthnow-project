@@ -1,5 +1,13 @@
 # TruthNOW · Phase 2
 
+## Hosted demo
+
+The static demo is published at <https://ferkung.github.io/truthnow-project/>.
+Local claim analysis and browser-side storage work in the hosted demo. Google
+Fact Check evidence lookup requires the server route and API key, so that
+optional feature is unavailable on GitHub Pages. Run the app locally with the
+server configuration described below to use it.
+
 พื้นที่ทำงานตรวจสอบข้อกล่าวอ้างแบบ local-first สำหรับพลเมือง ทีมข่าว และห้องเรียน
 สร้างด้วย Next.js App Router, React, TypeScript, Tailwind CSS และคอมโพเนนต์สไตล์ shadcn/ui
 

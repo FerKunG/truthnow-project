@@ -66,6 +66,10 @@ export function ScanComposer({
   const totalDuration = ANALYSIS_STAGES.reduce((sum, item) => sum + item.duration, 0);
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
+      setEvidenceReady(false);
+      return;
+    }
     let active = true;
     fetch("/api/evidence", { cache: "no-store" })
       .then((response) => response.json())
@@ -218,7 +222,7 @@ export function ScanComposer({
           },
         );
         const timer = window.setTimeout(() => {
-          router.push(`/truth-card/${record.id}`);
+          router.push(`/truth-card?id=${encodeURIComponent(String(record.id ?? ""))}`);
         }, 380);
         timers.current.push(timer);
       } catch {

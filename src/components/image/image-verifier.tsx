@@ -489,7 +489,7 @@ export function ImageVerifier() {
                       </div>
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <Button size="sm" asChild>
-                          <Link href={`/truth-card/${record.id}`}>
+                          <Link href={`/truth-card?id=${encodeURIComponent(String(record.id ?? ""))}`}>
                             เปิด Truth Card <ArrowRight />
                           </Link>
                         </Button>
@@ -712,7 +712,7 @@ export function ImageVerifier() {
                 {recentImages.map((scan) => (
                   <li key={scan.id}>
                     <Link
-                      href={`/truth-card/${scan.id}`}
+                      href={`/truth-card?id=${encodeURIComponent(String(scan.id ?? ""))}`}
                       className="group flex items-start gap-2 rounded-md py-2.5 transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <VerdictBadge verdict={scan.verdict} showIcon={false} className="mt-0.5 px-1.5 py-0 text-[8.5px]" />

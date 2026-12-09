@@ -53,7 +53,7 @@ export function RecentScansRail({
           {recent.map((scan) => (
             <li key={scan.id}>
               <Link
-                href={`/truth-card/${scan.id}`}
+                href={`/truth-card?id=${encodeURIComponent(String(scan.id ?? ""))}`}
                 className="group flex flex-col gap-1 rounded-md py-2.5 transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="line-clamp-2 text-[11.5px] font-medium leading-snug text-ink group-hover:text-primary">

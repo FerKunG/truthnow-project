@@ -151,7 +151,7 @@ export function Topbar({
             <div className="max-h-[340px] overflow-y-auto p-1.5">
               {localAlerts.slice(0, 2).map((scan) => (
                 <DropdownMenuItem key={scan.id} asChild>
-                  <Link href={`/truth-card/${scan.id}`} className="items-start py-2.5">
+                  <Link href={`/truth-card?id=${encodeURIComponent(String(scan.id ?? ""))}`} className="items-start py-2.5">
                     <span
                       className={cn(
                         "mt-1.5 size-2 shrink-0 rounded-full",

@@ -84,7 +84,7 @@ export function CommandPalette({
       group: "ตรวจล่าสุด",
       label: scan.claim,
       hint: `${scan.type === "image" ? "ภาพ" : scan.type === "url" ? "ลิงก์" : "ข้อความ"} · ${new Date(scan.createdAt).toLocaleDateString("th-TH")}`,
-      href: `/truth-card/${scan.id}`,
+      href: `/truth-card?id=${encodeURIComponent(String(scan.id ?? ""))}`,
       icon: ScanLine,
       verdict: scan.verdict,
     }));
