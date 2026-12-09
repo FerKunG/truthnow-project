@@ -1,0 +1,5 @@
+:HL["/truthnow-project/_next/static/css/5c4e145f824e554e.css","style"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"evidence","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"(app)","h":68,"c":"$Q2"}]]
+0:{"b":"WzLNf4Ag66OMjSRleabCL","t":{"t":{"s":"","h":24,"c":"$Q1"}}}
