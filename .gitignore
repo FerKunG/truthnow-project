@@ -1,21 +1,19 @@
-﻿# Dependencies, generated output, and local caches
-**/node_modules/
-**/.next/
-**/out/
-**/dist/
-**/build/
-**/coverage/
-**/.turbo/
-**/.vercel/
-**/*.log
-**/.DS_Store
-**/Thumbs.db
+# dependencies
+node_modules/
 
-# Git internals from the nested source repository
-**/.git/
+# next.js
+.next/
+out/
 
-# Local secrets and environment overrides
-**/.env
-**/.env.*
-!**/.env.example
-!**/.env.sample
+# build info
+*.tsbuildinfo
+
+# environment — keep the example, ignore real secrets
+.env
+.env*.local
+.env.local
+
+# logs / os files
+*.log
+.DS_Store
+Thumbs.db
